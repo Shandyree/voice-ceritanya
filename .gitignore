@@ -1,0 +1,28 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Build outputs
+*.out
+
+# Dependency directories
+vendor/
+
+# Environment and config
+.env
+*.env
+config.yaml
+*.log
+
+# OS / Editor crap
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Proto generated files (optional, if you regen often)
+*.pb.go
+*_grpc.pb.go

@@ -1,0 +1,30 @@
+// file: backend/voice/proto/voice/event/event.proto
+syntax = "proto3";
+
+package event;
+
+option go_package = "github.com/Shandyree/voice-ceritanya/proto/voice/event;eventpb";
+
+message VoiceAudioProcessedEvent {
+    string account_id=1;
+    string audiokey=2;
+    string session_id=3;
+}
+
+message TTSGenerationRequestEvent {
+  string session_id = 1;
+  string account_id = 2;
+  string processed_audio_key = 3; // The key to the 10s WAV file
+  string text = 4;
+  string text_hash=5;
+  string job_id = 6;
+  string redis_key = 7; // The worker will use this to update the cache
+}
+
+message VoiceCreatedEvent {
+  string voice_id = 1;
+  string account_id = 2;
+  // The key of the processed 10s WAV file that needs to be made permanent.
+  string processed_audio_key = 3;
+  string permanent_key=4;
+}

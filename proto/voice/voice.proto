@@ -1,0 +1,263 @@
+// File: backend/voice/proto/voice/voice.proto
+
+// Use the modern proto3 syntax.
+syntax = "proto3";
+
+// The package declaration helps prevent name clashes between different projects.
+package voice;
+
+// The go_package option specifies the Go import path and package name for the generated code.
+// The part after the semicolon is the package name ('auth') that will be used in Go files.
+// When you import it, you'll use an alias like `authpb "github.com/Shandyree/voice-ceritanya/internal/proto/auth"`.
+option go_package = "github.com/Shandyree/voice-ceritanya/proto/voice;voice";
+
+// import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// The Voice service definition.
+service voiceService {
+  // Handles Voice Creation.
+  rpc CreateVoiceSession(CreateVoiceSessionRequest) returns (CreateVoiceSessionResponse);
+  rpc ValidateCreateSession(ValidateCreateSessionRequest) returns (ValidateCreateSessionResponse );
+  rpc StartVoiceProcessing(StartVoiceProcessingRequest) returns (google.protobuf.Empty);
+  rpc CreateVoice(CreateVoiceRequest) returns (CreateVoiceResponse);
+
+  //handles Preview TTS Session
+  rpc GetVoicePreviewDetails(GetVoicePreviewDetailsRequest) returns (GetVoicePreviewDetailsResponse);
+  rpc PostPreviewTTS(PostPreviewTTSRequest)returns (PostPreviewTTSResponse);
+  rpc GenerateTTSPreview(GenerateTTSPreviewRequest) returns (google.protobuf.Empty);
+  
+  // Handles Voice tag search.
+  rpc GetVoicePopularTag(google.protobuf.Empty) returns(ReturnListOfTag);
+  rpc SearchVoiceTag(SearchVoiceTagRequest) returns (ReturnListOfTag) ;
+  rpc AddVoiceTag(AddTagName) returns (ResponseMessage);
+
+  //Handle Admin Page Tag Manager.
+  rpc AdminListTag(AdminListTagRequest) returns(AdminListTagResponse);
+  rpc AdminTagCreate(AddTagName)returns (ResponseMessage);
+  rpc AdminUpdateTag(AdminUpdateTagRequest)returns (AdminUpdateTagResponse);
+  rpc AdminDeleteTag(AdminDeleteTagRequest)returns (ResponseMessage);
+  rpc AdminDeleteTagBulk(AdminDeleteTagBulkRequest) returns (ResponseMessage);
+  rpc AdminListRequestTag(AdminListTagRequest) returns (AdminListRequestTagResponse);
+  rpc AdminBulkActionRequestTag(AdminBulkActionRequestTagRequest) returns (ResponseMessage);
+
+  // Handles Voice tag addition.
+  rpc GetVoiceUserList(GetVoiceUserListRequest) returns (GetVoiceProfileListResponse);
+  rpc GetVoiceProfileList(GetVoiceProfileListRequest) returns (GetVoiceProfileListResponse);
+}
+
+message PaginationMeta {
+  int32  page        = 1;
+  int32  limit       = 2;
+  int64  total_items = 3;
+  int32  total_pages = 4;
+  bool   has_next    = 5;
+}
+
+message CreateVoiceSessionRequest{
+    string object_key = 1;
+}
+
+message CreateVoiceSessionResponse{
+    string ws_token = 1;
+    string Session =2;
+}
+
+message ValidateCreateSessionRequest{
+    string ws_token = 1;
+    string user_id=2;
+}
+enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0; // default (avoid nil issues)
+  PRIVATE                = 1;
+  PUBLIC                 = 2;
+}
+
+enum VoiceStatus {
+  STATUS_UNSPECIFIED = 0; // default (avoid nil issues)
+  STATUS_PENDING       = 1;
+  STATUS_PUBLISHED   = 2;
+  STATUS_FAILED     = 3;
+  STATUS_READY    = 4;
+  STATUS_PROCESSING      = 5;
+  STATUS_BANNED = 6;
+}
+
+message CreateVoiceRequest {
+  string account_id = 1;
+  string session_id = 2;
+  string name = 3;
+  string description = 4;
+  Visibility visibility =5;
+  VoiceStatus status = 6;
+  repeated voiceTag tags =7;
+}
+
+message ValidateCreateSessionResponse {
+    bool is_valid=1;
+    string session_id=2;
+}
+
+message StartVoiceProcessingRequest{
+    string session_id = 1;
+    string user_id=2;
+}
+
+message MessageResponse{
+    string message=1;
+}
+
+message GetVoicePreviewDetailsRequest {
+    string session_id=1;
+}
+
+message GetVoicePreviewDetailsResponse  {
+  string tts_token = 1;
+  string processed_audio_key = 2;
+}
+
+message PostPreviewTTSRequest{
+    string text = 1;
+    string session_id=2;
+}
+
+message PostPreviewTTSResponse{
+    bool success =1;
+    bool cached=2;
+    string job_id=3;
+    string message=4;
+    string audio_url=5;
+}
+
+message GenerateTTSPreviewRequest {
+  string session_id = 1;
+  string text = 2;
+  string text_hash=3;
+  string job_id=4;
+  string redis_key=5;
+}
+
+message CreateVoiceResponse{
+    string voiceid =1;
+}
+
+message GetVoiceProfileListRequest{
+  string query = 1;
+  int32 page =2;
+  int32 limit =3;
+  string sortby =4;
+  string order= 5;
+}
+
+message GetVoiceUserListRequest{
+  string query = 1;
+  int32 page =2;
+  int32 limit =3;
+  string sortby =4;
+  string order= 5;
+  string user_id=6;
+}
+
+message voiceTag{
+  string id = 1;
+  string name = 2;
+}
+
+message UserVoice{
+  string id =1;
+  string name=2;
+  string description=3;
+  string visibility=4;
+  repeated voiceTag Tag = 5;
+}
+
+message GetVoiceProfileListResponse {
+  repeated UserVoice voices       = 1;
+  int32              current_page = 2; // keep for backward compat
+  int32              total_pages  = 3; // keep for backward compat
+  PaginationMeta     meta         = 4; // new, optional
+}
+
+
+message ReturnListOfTag{
+    repeated voiceTag tags = 1;
+}
+
+message SearchVoiceTagRequest{
+    string query = 1;
+    int32 limit = 2;
+}
+
+message AddTagName{
+    string name = 1;
+}
+message ResponseMessage{
+    string message = 1;
+}
+
+message AdminTagList{
+  string id = 1;
+  string name = 2;
+  int32 usage= 3;
+  google.protobuf.Timestamp created=4;
+}
+
+message AdminRequestTagList{
+  string id = 1;
+  string name = 2;
+  string status=3;
+  int32 requestCount=4;
+  string  lastRequestAt=5;
+}
+
+message AdminListTagRequest{
+  string query = 1;
+  int32 page =2;
+  int32 limit =3;
+  string sortby =4;
+  string order= 5;
+}
+
+message AdminListTagResponse{
+  repeated AdminTagList tags =1;
+  int32 totalPages =2;
+  int32 currentPage =3;
+  PaginationMeta meta=4;
+}
+
+message AdminListRequestTagResponse{
+  repeated AdminRequestTagList tags =1;
+  int32 totalPages =2;
+  int32 currentPage =3;
+  PaginationMeta meta=4;
+}
+
+message AdminUpdateTagRequest{
+  string id = 1;
+  string name = 2 ;
+}
+
+message AdminUpdateTagResponse{
+  string id = 1;
+  string name =2;
+}
+
+message AdminDeleteTagRequest{
+  string id=1;
+}
+
+message AdminDeleteTagBulkRequest {
+  repeated string ids = 1;
+}
+
+enum actions{
+  UNSPECIFIED = 0;
+  ActionApprove = 1;
+  ActionIgnore =2;
+}
+
+message AdminBulkActionRequestTagRequest{
+  actions action=1;
+  repeated string id = 2;
+}

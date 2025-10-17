@@ -1,0 +1,24 @@
+// Use the modern proto3 syntax.
+syntax = "proto3";
+
+// The package declaration helps prevent name clashes between different projects.
+package media;
+
+// This Go package option is crucial for the generated code.
+// Make sure it matches your module path.
+option go_package = "github.com/Shandyree/voice-ceritanya/proto/media;mediapb";
+
+service MediaService {
+    // Generates multiple signed download URLs in a single batch request.
+    rpc GetBulkSignedDownloadURLs(GetBulkSignedDownloadURLsRequest) returns (GetBulkSignedDownloadURLsResponse);
+}
+
+message GetBulkSignedDownloadURLsRequest {
+    repeated string object_keys = 1;
+}
+
+message GetBulkSignedDownloadURLsResponse {
+    // A map of the original object_key to its newly generated signed URL.
+    // This makes it easy for the client to match them up.
+    map<string, string> signed_urls = 1;
+}
